@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Verb Quest ✨</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0f0e17;
+    --surface: #1a1828;
+    --card: #221f35;
+    --pink: #ff6eb4;
+    --purple: #a855f7;
+    --mint: #4ade80;
+    --yellow: #fbbf24;
+    --red: #f87171;
+    --text: #f0eeff;
+    --muted: #8b7fa8;
+    --radius: 16px;
+  }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 16px;
+    overflow-x: hidden;
+  }
+
+  /* floating blobs */
+  body::before, body::after {
+    content: '';
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(80px);
+    opacity: 0.18;
+    pointer-events: none;
+    z-index: 0;
+  }
+  body::before {
+    width: 400px; height: 400px;
+    background: var(--purple);
+    top: -100px; left: -100px;
+  }
+  body::after {
+    width: 350px; height: 350px;
+    background: var(--pink);
+    bottom: -80px; right: -80px;
+  }
+
+  .app { width: 100%; max-width: 480px; position: relative; z-index: 1; }
+
+  /* HEADER */
+  header {
+    text-align: center;
+    padding: 24px 0 20px;
+  }
+  .logo {
+    font-size: 28px;
+    font-weight: 900;
+    background: linear-gradient(135deg, var(--pink), var(--purple));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    letter-spacing: -0.5px;
+  }
+  .logo span { font-size: 22px; }
+  .tagline { color: var(--muted); font-size: 13px; margin-top: 4px; }
+
+  /* STATS BAR */
+  .stats {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+  .stat-pill {
+    flex: 1;
+    background: var(--surface);
+    border-radius: 12px;
+    padding: 10px 12px;
+    text-align: center;
+    border: 1px solid #2d2845;
+  }
+  .stat-num {
+    font-family: 'Space Mono', monospace;
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1;
+  }
+  .stat-num.pink { color: var(--pink); }
+  .stat-num.mint { color: var(--mint); }
+  .stat-num.yellow { color: var(--yellow); }
+  .stat-label { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; margin-top: 3px; }
+
+  /* PROGRESS */
+  .progress-wrap { margin-bottom: 20px; }
+  .progress-track {
+    height: 6px;
+    background: var(--surface);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--purple), var(--pink));
+    border-radius: 99px;
+    transition: width 0.4s ease;
+  }
+  .progress-text { font-size: 12px; color: var(--muted); margin-top: 6px; text-align: right; }
+
+  /* MODES */
+  .mode-tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 20px;
+    background: var(--surface);
+    padding: 4px;
+    border-radius: 12px;
+  }
+  .mode-btn {
+    flex: 1;
+    padding: 8px;
+    border: none;
+    border-radius: 9px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    background: transparent;
+    color: var(--muted);
+  }
+  .mode-btn.active {
+    background: linear-gradient(135deg, var(--purple), var(--pink));
+    color: white;
+  }
+
+  /* CARD */
+  .card {
+    background: var(--card);
+    border: 1px solid #2d2845;
+    border-radius: var(--radius);
+    padding: 28px 24px;
+    margin-bottom: 16px;
+    position: relative;
+    overflow: hidden;
+  }
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--purple), var(--pink));
+  }
+
+  .verb-question { text-align: center; }
+  .verb-label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; }
+  .verb-main {
+    font-family: 'Space Mono', monospace;
+    font-size: 42px;
+    font-weight: 700;
+    background: linear-gradient(135deg, var(--text), var(--purple));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    line-height: 1.1;
+    margin-bottom: 8px;
+  }
+  .verb-translation {
+    font-size: 16px;
+    color: var(--muted);
+    margin-bottom: 24px;
+  }
+
+  /* INPUT MODE */
+  .inputs-row {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .input-group { position: relative; }
+  .input-label { font-size: 11px; color: var(--muted); margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .verb-input {
+    width: 100%;
+    background: var(--surface);
+    border: 2px solid #2d2845;
+    border-radius: 10px;
+    padding: 12px 16px;
+    font-family: 'Space Mono', monospace;
+    font-size: 16px;
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .verb-input:focus { border-color: var(--purple); }
+  .verb-input.correct { border-color: var(--mint); background: rgba(74, 222, 128, 0.08); }
+  .verb-input.wrong { border-color: var(--red); background: rgba(248, 113, 113, 0.08); }
+
+  /* QUIZ MODE */
+  .options-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .option-btn {
+    background: var(--surface);
+    border: 2px solid #2d2845;
+    border-radius: 12px;
+    padding: 14px 10px;
+    font-family: 'Space Mono', monospace;
+    font-size: 14px;
+    color: var(--text);
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+    line-height: 1.4;
+  }
+  .option-btn:hover { border-color: var(--purple); background: rgba(168, 85, 247, 0.1); }
+  .option-btn.correct { border-color: var(--mint); background: rgba(74, 222, 128, 0.15); color: var(--mint); }
+  .option-btn.wrong { border-color: var(--red); background: rgba(248, 113, 113, 0.1); color: var(--red); }
+  .option-btn:disabled { cursor: default; }
+
+  /* CARDS MODE */
+  .flashcard {
+    text-align: center;
+    cursor: pointer;
+    min-height: 160px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+  }
+  .flip-hint { font-size: 12px; color: var(--muted); margin-top: 8px; }
+  .verb-forms {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: 100%;
+  }
+  .form-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--surface);
+    border-radius: 10px;
+    padding: 10px 14px;
+  }
+  .form-tag {
+    font-size: 10px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    min-width: 80px;
+  }
+  .form-value {
+    font-family: 'Space Mono', monospace;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .form-row.v2 .form-value { color: var(--pink); }
+  .form-row.v3 .form-value { color: var(--purple); }
+
+  /* FEEDBACK */
+  .feedback {
+    text-align: center;
+    padding: 12px;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: 700;
+    margin-bottom: 12px;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .feedback.show { opacity: 1; }
+  .feedback.success { background: rgba(74,222,128,0.15); color: var(--mint); }
+  .feedback.error { background: rgba(248,113,113,0.12); color: var(--red); }
+
+  /* BUTTONS */
+  .btn-primary {
+    width: 100%;
+    padding: 14px;
+    background: linear-gradient(135deg, var(--purple), var(--pink));
+    border: none;
+    border-radius: 12px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 16px;
+    font-weight: 800;
+    color: white;
+    cursor: pointer;
+    transition: opacity 0.2s, transform 0.1s;
+  }
+  .btn-primary:hover { opacity: 0.9; }
+  .btn-primary:active { transform: scale(0.98); }
+
+  .btn-secondary {
+    width: 100%;
+    padding: 12px;
+    background: transparent;
+    border: 2px solid #2d2845;
+    border-radius: 12px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-top: 8px;
+  }
+  .btn-secondary:hover { border-color: var(--purple); color: var(--text); }
+
+  /* STREAK */
+  .streak-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: rgba(251,191,36,0.15);
+    border: 1px solid rgba(251,191,36,0.3);
+    border-radius: 20px;
+    padding: 3px 10px;
+    font-size: 13px;
+    color: var(--yellow);
+    font-weight: 700;
+    margin-top: 8px;
+  }
+
+  /* RESULT SCREEN */
+  .result-screen {
+    display: none;
+    text-align: center;
+    padding: 20px 0;
+  }
+  .result-screen.show { display: block; }
+  .result-emoji { font-size: 64px; margin-bottom: 16px; }
+  .result-title { font-size: 26px; font-weight: 900; margin-bottom: 8px; }
+  .result-score {
+    font-family: 'Space Mono', monospace;
+    font-size: 48px;
+    font-weight: 700;
+    background: linear-gradient(135deg, var(--pink), var(--purple));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 16px;
+  }
+  .result-msg { color: var(--muted); font-size: 15px; margin-bottom: 24px; line-height: 1.5; }
+
+  /* TABLE */
+  .table-wrap {
+    display: none;
+    background: var(--card);
+    border: 1px solid #2d2845;
+    border-radius: var(--radius);
+    overflow: hidden;
+    margin-bottom: 16px;
+  }
+  .table-wrap.show { display: block; }
+  .table-header {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr 1.5fr;
+    padding: 12px 16px;
+    background: var(--surface);
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .table-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr 1.5fr;
+    padding: 10px 16px;
+    border-top: 1px solid #1e1c2e;
+    font-size: 13px;
+    transition: background 0.1s;
+  }
+  .table-row:hover { background: rgba(168,85,247,0.05); }
+  .table-row .v1 { color: var(--text); font-weight: 700; font-family: 'Space Mono', monospace; font-size: 12px; }
+  .table-row .v2 { color: var(--pink); font-family: 'Space Mono', monospace; font-size: 12px; }
+  .table-row .v3 { color: var(--purple); font-family: 'Space Mono', monospace; font-size: 12px; }
+  .table-row .tr { color: var(--muted); font-size: 12px; }
+
+  .toggle-table-btn {
+    width: 100%;
+    padding: 10px;
+    background: var(--surface);
+    border: 1px solid #2d2845;
+    border-radius: 10px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 13px;
+    color: var(--muted);
+    cursor: pointer;
+    margin-bottom: 12px;
+    transition: all 0.2s;
+  }
+  .toggle-table-btn:hover { color: var(--text); border-color: var(--purple); }
+
+  .main-content { display: block; }
+  .main-content.hidden { display: none; }
+
+  @media (max-width: 380px) {
+    .verb-main { font-size: 34px; }
+    .options-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="logo">Verb Quest <span>✨</span></div>
+    <div class="tagline">учи неправильные глаголы играя</div>
+  </header>
+
+  <div class="stats">
+    <div class="stat-pill">
+      <div class="stat-num pink" id="scoreNum">0</div>
+      <div class="stat-label">очки</div>
+    </div>
+    <div class="stat-pill">
+      <div class="stat-num mint" id="correctNum">0</div>
+      <div class="stat-label">верно</div>
+    </div>
+    <div class="stat-pill">
+      <div class="stat-num yellow" id="streakNum">0</div>
+      <div class="stat-label">серия 🔥</div>
+    </div>
+  </div>
+
+  <div class="progress-wrap">
+    <div class="progress-track">
+      <div class="progress-fill" id="progressFill" style="width:0%"></div>
+    </div>
+    <div class="progress-text" id="progressText">0 / 60 глаголов</div>
+  </div>
+
+  <div class="mode-tabs">
+    <button class="mode-btn active" onclick="setMode('quiz')">🎯 Тест</button>
+    <button class="mode-btn" onclick="setMode('type')">⌨️ Ввод</button>
+    <button class="mode-btn" onclick="setMode('cards')">🃏 Карточки</button>
+  </div>
+
+  <div class="main-content" id="mainContent">
+    <!-- QUIZ MODE -->
+    <div id="quizMode">
+      <div class="card">
+        <div class="verb-question">
+          <div class="verb-label">Инфинитив (V1)</div>
+          <div class="verb-main" id="quizVerb">go</div>
+          <div class="verb-translation" id="quizTranslation">идти</div>
+          <div class="verb-label">Выбери Past Simple + Past Participle</div>
+        </div>
+        <div class="options-grid" id="quizOptions"></div>
+      </div>
+      <div class="feedback" id="quizFeedback"></div>
+      <button class="btn-primary" id="nextBtn" onclick="nextVerb()" style="display:none">Следующий →</button>
+    </div>
+
+    <!-- TYPE MODE -->
+    <div id="typeMode" style="display:none">
+      <div class="card">
+        <div class="verb-question">
+          <div class="verb-label">Инфинитив (V1)</div>
+          <div class="verb-main" id="typeVerb">go</div>
+          <div class="verb-translation" id="typeTranslation">идти</div>
+        </div>
+        <div class="inputs-row">
+          <div class="input-group">
+            <div class="input-label">Past Simple (V2)</div>
+            <input class="verb-input" id="input2" placeholder="введи форму..." autocomplete="off" autocorrect="off" spellcheck="false">
+          </div>
+          <div class="input-group">
+            <div class="input-label">Past Participle (V3)</div>
+            <input class="verb-input" id="input3" placeholder="введи форму..." autocomplete="off" autocorrect="off" spellcheck="false">
+          </div>
+        </div>
+      </div>
+      <div class="feedback" id="typeFeedback"></div>
+      <button class="btn-primary" id="checkBtn" onclick="checkType()">Проверить ✓</button>
+      <button class="btn-secondary" id="typeNextBtn" onclick="nextVerb()" style="display:none">Следующий →</button>
+    </div>
+
+    <!-- CARDS MODE -->
+    <div id="cardsMode" style="display:none">
+      <div class="card" id="flashcardEl" onclick="flipCard()">
+        <div class="flashcard" id="cardFront">
+          <div class="verb-label">Нажми чтобы увидеть формы</div>
+          <div class="verb-main" id="cardVerb">go</div>
+          <div class="verb-translation" id="cardTranslation">идти</div>
+          <div class="flip-hint">👆 нажми</div>
+        </div>
+        <div class="verb-forms" id="cardBack" style="display:none">
+          <div class="form-row">
+            <div class="form-tag">Infinitive V1</div>
+            <div class="form-value" id="cbV1"></div>
+          </div>
+          <div class="form-row v2">
+            <div class="form-tag">Past Simple V2</div>
+            <div class="form-value" id="cbV2"></div>
+          </div>
+          <div class="form-row v3">
+            <div class="form-tag">Past Participle V3</div>
+            <div class="form-value" id="cbV3"></div>
+          </div>
+          <div class="form-row" style="margin-top:4px">
+            <div class="form-tag">Перевод</div>
+            <div class="form-value" style="color:var(--muted);font-size:14px" id="cbTr"></div>
+          </div>
+        </div>
+      </div>
+      <div style="display:flex;gap:10px">
+        <button class="btn-primary" onclick="cardKnow(true)" style="background:linear-gradient(135deg,#16a34a,#4ade80)">Знаю ✓</button>
+        <button class="btn-primary" onclick="cardKnow(false)" style="background:linear-gradient(135deg,#9f1239,#f87171)">Учу ✗</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- RESULT SCREEN -->
+  <div class="result-screen" id="resultScreen">
+    <div class="result-emoji" id="resultEmoji">🎉</div>
+    <div class="result-title" id="resultTitle">Молодец!</div>
+    <div class="result-score" id="resultScore">0</div>
+    <div class="result-msg" id="resultMsg"></div>
+    <button class="btn-primary" onclick="restart()">Начать заново 🔄</button>
+  </div>
+
+  <button class="toggle-table-btn" onclick="toggleTable()" id="tableToggle">📋 Показать все глаголы</button>
+  <div class="table-wrap" id="tableWrap">
+    <div class="table-header">
+      <div>V1</div><div>V2</div><div>V3</div><div>Перевод</div>
+    </div>
+    <div id="tableBody"></div>
+  </div>
+</div>
+
+<script>
+const verbs = [
+  ["be","was/were","been","быть"],
+  ["beat","beat","beaten","бить"],
+  ["become","became","become","становиться"],
+  ["begin","began","begun","начинать"],
+  ["bite","bit","bitten","кусать"],
+  ["blow","blew","blown","дуть"],
+  ["break","broke","broken","ломать"],
+  ["bring","brought","brought","приносить"],
+  ["build","built","built","строить"],
+  ["burn","burnt","burnt","гореть"],
+  ["buy","bought","bought","покупать"],
+  ["catch","caught","caught","ловить"],
+  ["choose","chose","chosen","выбирать"],
+  ["come","came","come","приходить"],
+  ["cut","cut","cut","резать"],
+  ["do","did","done","делать"],
+  ["draw","drew","drawn","рисовать"],
+  ["drink","drank","drunk","пить"],
+  ["drive","drove","driven","ехать"],
+  ["eat","ate","eaten","есть"],
+  ["fall","fell","fallen","падать"],
+  ["feel","felt","felt","чувствовать"],
+  ["fight","fought","fought","сражаться"],
+  ["find","found","found","находить"],
+  ["fly","flew","flown","летать"],
+  ["forget","forgot","forgotten","забывать"],
+  ["get","got","got","получать"],
+  ["give","gave","given","давать"],
+  ["go","went","gone","идти"],
+  ["grow","grew","grown","расти"],
+  ["have","had","had","иметь"],
+  ["hear","heard","heard","слышать"],
+  ["hide","hid","hidden","прятать"],
+  ["hit","hit","hit","ударять"],
+  ["hold","held","held","держать"],
+  ["keep","kept","kept","хранить"],
+  ["know","knew","known","знать"],
+  ["leave","left","left","уходить"],
+  ["let","let","let","позволять"],
+  ["lose","lost","lost","терять"],
+  ["make","made","made","делать"],
+  ["meet","met","met","встречать"],
+  ["pay","paid","paid","платить"],
+  ["put","put","put","класть"],
+  ["read","read","read","читать"],
+  ["ride","rode","ridden","ехать верхом"],
+  ["ring","rang","rung","звонить"],
+  ["run","ran","run","бежать"],
+  ["say","said","said","говорить"],
+  ["see","saw","seen","видеть"],
+  ["sell","sold","sold","продавать"],
+  ["send","sent","sent","отправлять"],
+  ["sing","sang","sung","петь"],
+  ["sit","sat","sat","сидеть"],
+  ["sleep","slept","slept","спать"],
+  ["speak","spoke","spoken","говорить"],
+  ["spend","spent","spent","тратить"],
+  ["stand","stood","stood","стоять"],
+  ["swim","swam","swum","плавать"],
+  ["take","took","taken","брать"],
+  ["teach","taught","taught","учить"],
+  ["tell","told","told","рассказывать"],
+  ["think","thought","thought","думать"],
+  ["throw","threw","thrown","бросать"],
+  ["understand","understood","understood","понимать"],
+  ["wake","woke","woken","просыпаться"],
+  ["wear","wore","worn","носить"],
+  ["win","won","won","побеждать"],
+  ["write","wrote","written","писать"]
+];
+
+let mode = 'quiz';
+let queue = [];
+let current = null;
+let cardFlipped = false;
+let score = 0;
+let correct = 0;
+let streak = 0;
+let answered = 0;
+let sessionSize = 0;
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function init() {
+  queue = shuffle(verbs);
+  sessionSize = queue.length;
+  answered = 0; score = 0; correct = 0; streak = 0;
+  updateStats();
+  updateProgress();
+  loadVerb();
+  buildTable();
+}
+
+function setMode(m) {
+  mode = m;
+  document.querySelectorAll('.mode-btn').forEach((b,i) => {
+    b.classList.toggle('active', ['quiz','type','cards'][i] === m);
+  });
+  ['quizMode','typeMode','cardsMode'].forEach(id => {
+    document.getElementById(id).style.display = 'none';
+  });
+  document.getElementById(m + 'Mode').style.display = 'block';
+  document.getElementById('resultScreen').classList.remove('show');
+  document.getElementById('mainContent').classList.remove('hidden');
+  queue = shuffle(verbs);
+  sessionSize = queue.length;
+  answered = 0; score = 0; correct = 0; streak = 0;
+  updateStats(); updateProgress();
+  loadVerb();
+}
+
+function loadVerb() {
+  if (queue.length === 0) { showResult(); return; }
+  current = queue[0];
+  cardFlipped = false;
+
+  if (mode === 'quiz') {
+    document.getElementById('quizVerb').textContent = current[0];
+    document.getElementById('quizTranslation').textContent = current[3];
+    buildOptions();
+    document.getElementById('nextBtn').style.display = 'none';
+    document.getElementById('quizFeedback').className = 'feedback';
+  } else if (mode === 'type') {
+    document.getElementById('typeVerb').textContent = current[0];
+    document.getElementById('typeTranslation').textContent = current[3];
+    const i2 = document.getElementById('input2');
+    const i3 = document.getElementById('input3');
+    i2.value = ''; i3.value = '';
+    i2.className = 'verb-input'; i3.className = 'verb-input';
+    document.getElementById('typeFeedback').className = 'feedback';
+    document.getElementById('checkBtn').style.display = 'block';
+    document.getElementById('typeNextBtn').style.display = 'none';
+    i2.disabled = false; i3.disabled = false;
+    setTimeout(() => i2.focus(), 100);
+  } else if (mode === 'cards') {
+    document.getElementById('cardVerb').textContent = current[0];
+    document.getElementById('cardTranslation').textContent = current[3];
+    document.getElementById('cbV1').textContent = current[0];
+    document.getElementById('cbV2').textContent = current[1];
+    document.getElementById('cbV3').textContent = current[2];
+    document.getElementById('cbTr').textContent = current[3];
+    document.getElementById('cardFront').style.display = 'flex';
+    document.getElementById('cardBack').style.display = 'none';
+  }
+}
+
+function buildOptions() {
+  const container = document.getElementById('quizOptions');
+  container.innerHTML = '';
+  // get 3 wrong + 1 correct
+  const wrong = shuffle(verbs.filter(v => v[0] !== current[0])).slice(0, 3);
+  const all = shuffle([current, ...wrong]);
+  all.forEach(v => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.innerHTML = `<div style="font-size:13px;margin-bottom:2px">${v[1]}</div><div style="font-size:11px;color:var(--muted)">${v[2]}</div>`;
+    btn.onclick = () => checkQuiz(btn, v);
+    container.appendChild(btn);
+  });
+}
+
+function checkQuiz(btn, chosen) {
+  const isCorrect = chosen[0] === current[0];
+  const fb = document.getElementById('quizFeedback');
+  document.querySelectorAll('.option-btn').forEach(b => b.disabled = true);
+
+  // highlight correct
+  document.querySelectorAll('.option-btn').forEach(b => {
+    const text = b.querySelector('div').textContent;
+    if (text === current[1]) b.classList.add('correct');
+  });
+
+  if (isCorrect) {
+    btn.classList.add('correct');
+    streak++; correct++;
+    const pts = 10 + (streak > 2 ? 5 : 0);
+    score += pts;
+    fb.className = 'feedback success show';
+    fb.textContent = streak > 2 ? `🔥 Серия x${streak}! +${pts} очков` : `✓ Верно! +${pts} очков`;
+  } else {
+    btn.classList.add('wrong');
+    streak = 0;
+    fb.className = 'feedback error show';
+    fb.textContent = `✗ ${current[1]} / ${current[2]} — ${current[3]}`;
+  }
+
+  answered++;
+  updateStats(); updateProgress();
+  document.getElementById('nextBtn').style.display = 'block';
+}
+
+function checkType() {
+  const v2 = document.getElementById('input2').value.trim().toLowerCase();
+  const v3 = document.getElementById('input3').value.trim().toLowerCase();
+  const correctV2 = current[1].toLowerCase();
+  const correctV3 = current[2].toLowerCase();
+  const ok2 = v2 === correctV2;
+  const ok3 = v3 === correctV3;
+  const i2 = document.getElementById('input2');
+  const i3 = document.getElementById('input3');
+  i2.className = 'verb-input ' + (ok2 ? 'correct' : 'wrong');
+  i3.className = 'verb-input ' + (ok3 ? 'correct' : 'wrong');
+  i2.disabled = true; i3.disabled = true;
+
+  const fb = document.getElementById('typeFeedback');
+  const isCorrect = ok2 && ok3;
+
+  if (isCorrect) {
+    streak++; correct++;
+    score += 15 + (streak > 2 ? 5 : 0);
+    fb.className = 'feedback success show';
+    fb.textContent = streak > 2 ? `🔥 Серия x${streak}! Отлично!` : '✓ Оба правильно! Так держать!';
+  } else {
+    streak = 0;
+    fb.className = 'feedback error show';
+    fb.textContent = `✗ Правильно: ${current[1]} / ${current[2]}`;
+  }
+
+  answered++;
+  updateStats(); updateProgress();
+  document.getElementById('checkBtn').style.display = 'none';
+  document.getElementById('typeNextBtn').style.display = 'block';
+}
+
+function flipCard() {
+  cardFlipped = !cardFlipped;
+  document.getElementById('cardFront').style.display = cardFlipped ? 'none' : 'flex';
+  document.getElementById('cardBack').style.display = cardFlipped ? 'block' : 'none';
+}
+
+function cardKnow(knew) {
+  if (knew) { correct++; score += 5; streak++; }
+  else { streak = 0; }
+  answered++;
+  updateStats(); updateProgress();
+  nextVerb();
+}
+
+function nextVerb() {
+  queue.shift();
+  loadVerb();
+}
+
+function updateStats() {
+  document.getElementById('scoreNum').textContent = score;
+  document.getElementById('correctNum').textContent = correct;
+  document.getElementById('streakNum').textContent = streak;
+}
+
+function updateProgress() {
+  const pct = Math.round((answered / sessionSize) * 100);
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressText').textContent = `${answered} / ${sessionSize} глаголов`;
+}
+
+function showResult() {
+  document.getElementById('mainContent').classList.add('hidden');
+  const rs = document.getElementById('resultScreen');
+  rs.classList.add('show');
+  const pct = Math.round((correct / sessionSize) * 100);
+  let emoji, title, msg;
+  if (pct >= 90) { emoji='🏆'; title='Ты — звезда!'; msg=`${pct}% правильных ответов. Ты освоила все глаголы. Попробуй режим "Ввод" для закрепления!`; }
+  else if (pct >= 70) { emoji='🌟'; title='Отлично!'; msg=`${pct}% правильных. Ещё немного практики — и будешь знать всё на отлично!`; }
+  else if (pct >= 50) { emoji='💪'; title='Хорошая работа!'; msg=`${pct}% правильных. Продолжай в том же духе, с каждым разом будет лучше!`; }
+  else { emoji='📚'; title='Продолжай учить!'; msg=`${pct}% правильных. Не сдавайся! Повтори глаголы ещё раз — всё получится!`; }
+
+  document.getElementById('resultEmoji').textContent = emoji;
+  document.getElementById('resultTitle').textContent = title;
+  document.getElementById('resultScore').textContent = score + ' очков';
+  document.getElementById('resultMsg').textContent = msg;
+}
+
+function restart() {
+  document.getElementById('resultScreen').classList.remove('show');
+  document.getElementById('mainContent').classList.remove('hidden');
+  queue = shuffle(verbs);
+  sessionSize = queue.length;
+  answered = 0; score = 0; correct = 0; streak = 0;
+  updateStats(); updateProgress();
+  loadVerb();
+}
+
+function buildTable() {
+  const body = document.getElementById('tableBody');
+  body.innerHTML = '';
+  verbs.forEach(v => {
+    const row = document.createElement('div');
+    row.className = 'table-row';
+    row.innerHTML = `<div class="v1">${v[0]}</div><div class="v2">${v[1]}</div><div class="v3">${v[2]}</div><div class="tr">${v[3]}</div>`;
+    body.appendChild(row);
+  });
+}
+
+let tableVisible = false;
+function toggleTable() {
+  tableVisible = !tableVisible;
+  document.getElementById('tableWrap').classList.toggle('show', tableVisible);
+  document.getElementById('tableToggle').textContent = tableVisible ? '📋 Скрыть глаголы' : '📋 Показать все глаголы';
+}
+
+// Enter key support
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter') {
+    if (mode === 'type') {
+      const checkBtn = document.getElementById('checkBtn');
+      const nextBtn = document.getElementById('typeNextBtn');
+      if (checkBtn.style.display !== 'none') checkType();
+      else if (nextBtn.style.display !== 'none') nextVerb();
+    }
+  }
+});
+
+init();
+</script>
+</body>
+</html>
